@@ -7,6 +7,7 @@ import { buildProp, cylinder } from './props.js';
 import { GeoBuilder, disposeGroup } from '../render/geobuilder.js';
 import { writingTexture, signTexture } from '../render/textures.js';
 import { wallFacing, wallFacesNear } from '../sim/spatial.js';
+import { propsNear, propBox, collidersNear } from '../sim/colliders.js';
 import { mulberry32, hashInt } from '../rng.js';
 
 const T = WALL_T / 2;
@@ -337,26 +338,9 @@ export class ChunkManager {
     b.quad(`glow:${key}`, [[x + 0.29, 2.45, z - 0.037], [x - 0.29, 2.45, z - 0.037], [x - 0.29, 2.69, z - 0.037], [x + 0.29, 2.69, z - 0.037]], [0, 0, -1]);
   }
 
-  propBox(p) {
-    const def = propFootprint(p.type);
-    const w = (p.rot & 1 ? def.d : def.w) / 2;
-    const d = (p.rot & 1 ? def.w : def.d) / 2;
-    return { minX: p.x - w, maxX: p.x + w, minZ: p.z - d, maxZ: p.z + d };
-  }
-
   // Props standing within `range` cells of a point.
   propsNear(x, z, range = 1) {
-    const cx = cellOf(x);
-    const cz = cellOf(z);
-    const out = [];
-    for (let chz = floorDiv(cz - range, CHUNK); chz <= floorDiv(cz + range, CHUNK); chz++) {
-      for (let chx = floorDiv(cx - range, CHUNK); chx <= floorDiv(cx + range, CHUNK); chx++) {
-        for (const p of this.gen.chunk(chx, chz).props) {
-          if (Math.abs(p.cx - cx) <= range && Math.abs(p.cz - cz) <= range && !this.gen.reserved.has(cellKey(p.cx, p.cz))) out.push(p);
-        }
-      }
-    }
-    return out;
+    return propsNear(this.gen, x, z, range);
   }
 
   itemsNear(x, z) {
@@ -385,36 +369,7 @@ export class ChunkManager {
   }
 
   colliders(x, z) {
-    const { gen } = this;
-    const out = [];
-    const cx = cellOf(x);
-    const cz = cellOf(z);
-    const add = (minX, minZ, maxX, maxZ) => out.push({ minX, minZ, maxX, maxZ });
-    for (let gz = cz - 1; gz <= cz + 2; gz++) {
-      for (let gx = cx - 1; gx <= cx + 2; gx++) {
-        const ax = gx * CELL;
-        const az = gz * CELL;
-        const w = gen.west(gx, gz);
-        const n = gen.north(gx, gz);
-        const mid = CELL / 2;
-        if (w === EDGE.WALL) add(ax - T, az - T, ax + T, az + CELL + T);
-        else if (w === EDGE.DOOR) {
-          add(ax - T, az - T, ax + T, az + mid - DOOR_W / 2);
-          add(ax - T, az + mid + DOOR_W / 2, ax + T, az + CELL + T);
-        }
-        if (n === EDGE.WALL) add(ax - T, az - T, ax + CELL + T, az + T);
-        else if (n === EDGE.DOOR) {
-          add(ax - T, az - T, ax + mid - DOOR_W / 2, az + T);
-          add(ax + mid + DOOR_W / 2, az - T, ax + CELL + T, az + T);
-        }
-        if (gen.hasPillar(gx, gz)) add(ax - 0.32, az - 0.32, ax + 0.32, az + 0.32);
-      }
-    }
-    for (const p of this.propsNear(x, z, 1)) {
-      if (propFootprint(p.type).solid) out.push(this.propBox(p));
-    }
-    out.push(...this.extraColliders);
-    return out;
+    return collidersNear(this.gen, x, z, this.extraColliders);
   }
 
   wallFacesNear(x, z, minD, maxD) {

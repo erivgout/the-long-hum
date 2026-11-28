@@ -9,6 +9,7 @@ import { wallQuad } from './world/chunks.js';
 import { chalkTexture, writingTexture } from './render/textures.js';
 import { PHONE_LINES } from './story/script.js';
 import { wallFacing, inView } from './sim/spatial.js';
+import { phoneCollider } from './sim/colliders.js';
 import { Scheduler, planEvent, applyEntityPlan, tierFor } from './sim/events.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -221,7 +222,7 @@ export class Director {
     buildProp(b, g.materials, 'phone', 3);
     const group = b.build(g.materials);
     g.scene.add(group);
-    const collider = { minX: spot.x - 0.3, maxX: spot.x + 0.3, minZ: spot.z - 0.25, maxZ: spot.z + 0.25 };
+    const collider = phoneCollider(spot);
     g.world.extraColliders.push(collider);
     this.phone = { x: spot.x, z: spot.z, cx: spot.cx, cz: spot.cz, group, collider, ring: 0.5, age: 0, answered: !!spot.answered };
   }

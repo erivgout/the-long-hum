@@ -17,3 +17,14 @@ export const COLORS = [
 export const CHALK_KINDS = ['cross', 'left', 'right', 'up'];
 export const VOTE_CHOICES = ['signed', 'stayed', 'falsified'];
 export const CHOICE_LABELS = { signed: 'sign and walk through', stayed: 'stay', falsified: 'falsify' };
+
+// Accepts "100.x.y.z", "host:port" or a pasted http:// link.
+export function socketUrl(address) {
+  const secure = /^(https|wss):/i.test(address.trim());
+  let host = address.trim().replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, '');
+  if (!host) host = 'localhost';
+  const hasPort = /:\d+$/.test(host);
+  // A pasted https link (for example from "tailscale serve") uses the standard port.
+  if (!hasPort && !secure) host += `:${DEFAULT_PORT}`;
+  return `${secure ? 'wss' : 'ws'}://${host}/ws`;
+}

@@ -6,6 +6,7 @@ import { GeoBuilder, disposeGroup } from '../render/geobuilder.js';
 import { cylinder } from '../world/props.js';
 import { paperTexture, signTexture } from '../render/textures.js';
 import { PAGES } from './script.js';
+import { pageCollider, doorCollider } from '../sim/colliders.js';
 import { PAGE_DISTANCE, EXIT_DISTANCE, pageDelay, pickStorySpot, facingRot } from '../sim/events.js';
 
 export class Story {
@@ -71,7 +72,7 @@ export class Story {
     }
     const group = b.build(g.materials);
     g.scene.add(group);
-    const collider = { minX: x - 0.34, maxX: x + 0.34, minZ: z - 0.28, maxZ: z + 0.28 };
+    const collider = pageCollider(spot);
     g.world.extraColliders.push(collider);
     this.lightUp(x, z);
     this.target = { type: 'page', x, z, cx: spot.cx, cz: spot.cz, group, collider };
@@ -109,8 +110,7 @@ export class Story {
     b.quad('glow:plate', [[-0.24, 1.66, 0.05], [0.24, 1.66, 0.05], [0.24, 1.8, 0.05], [-0.24, 1.8, 0.05]], [0, 0, 1]);
     const group = b.build(g.materials);
     g.scene.add(group);
-    const half = rot & 1 ? { x: 0.14, z: 0.68 } : { x: 0.68, z: 0.14 };
-    const collider = { minX: x - half.x, maxX: x + half.x, minZ: z - half.z, maxZ: z + half.z };
+    const collider = doorCollider(spot, rot);
     g.world.extraColliders.push(collider);
     this.lightUp(x, z);
     this.target = { type: 'exit', x, z, cx: spot.cx, cz: spot.cz, group, collider, followTimer: 6, darkTimer: 8 };

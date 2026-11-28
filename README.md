@@ -54,6 +54,53 @@ in Tailscale, that they typed `http://` (not `https://`) and the port, and that 
 By default it only accepts this computer and Tailscale addresses. It also runs on other systems with Node.js:
 copy the folder, then `npm install` and `npm run server`.
 
+## Play with an AI teammate (MCP)
+
+`mcp/server.js` is an [MCP](https://modelcontextprotocol.io) server that lets an AI agent join
+a multiplayer game as one of the surveyors. It shows up as an ordinary teammate: it walks,
+hides, chalks walls, reads pages, votes and talks to you in chat.
+
+1. Run `npm install` once in this folder.
+2. Start the game server (`HOST.bat`), join it yourself, and leave it running.
+3. Add the MCP server to your agent. In Claude Code:
+
+   ```sh
+   claude mcp add --scope user long-hum -- node "C:\path\to\this\folder\mcp\server.js"
+   ```
+
+   For other MCP clients, add a local (stdio) server:
+
+   ```json
+   { "mcpServers": { "long-hum": { "command": "node", "args": ["C:/path/to/this/folder/mcp/server.js"] } } }
+   ```
+
+4. Start a new agent session and say something like:
+   *"Join my game of THE LONG HUM at localhost:7777 as Claude and play with me until we finish or I say bye."*
+
+Join first if you want to be the one who presses **Start survey**. A friend can run their own agent
+from their own computer by giving it your `100.x.y.z:7777` address. Each AI takes one of the 6 places.
+
+**How it plays**
+
+- It only knows what its character could see, hear or read off the survey recorder. The server sends
+  every client everyone's positions; the MCP filters that by walls, distance, darkness and view direction.
+  Its map holds only places it has had a clear line to.
+- It moves with the same physics and collision code as your browser.
+- An agent takes seconds to decide, so its body has **reflexes**: freezing when the hum stops, looking at
+  the Surveyor when it notices it, hiding or running during a hunt, and managing the torch.
+  In testing these make it much harder to catch than a slow agent would otherwise be.
+  Ask it to turn them off (`set_reflexes`) if you want it to be more vulnerable.
+- It keeps playing only while its agent keeps calling tools. After 150 seconds with no call, the game
+  treats it as paused.
+- An AI teammate uses your AI provider's usage for as long as it plays.
+
+**Safety:** anything teammates type in chat is shown to your agent. The server tells it to treat chat as
+in-game talk, but that is not a guarantee. If your agent can also run commands or edit files, only play
+with people you trust, or start it with just the game's tools.
+
+**Tools:** `join_game` `start_survey` `look` `wait` `say` `follow` `move` `seek_signal` `use` `hide`
+`leave_locker` `watch` `stop` `listen_recorder` `map` `journal` `chalk` `torch` `set_reflexes` `vote` `leave_game`
+
 ## Controls
 
 | Key | Action |
@@ -98,6 +145,8 @@ After changing game code, rebuild, restart the server and have everyone refresh.
 | Regions, light colours, furniture | `src/world/zones.js` |
 | Monster behaviour / shape | `src/entity/brain.js`, `src/entity/model.js` |
 | Multiplayer rules | `server/room.js` |
+| What an AI teammate can do and perceive | `mcp/` (`server.js` tools, `bot.js` body, `report.js` senses) |
 
-`src/sim` and `src/entity/brain.js` run in both the browser and the server, so keep them free of
-three.js and DOM code. Adding `#debug` to the page address exposes `window.__game` in the browser console.
+`src/sim` and `src/entity/brain.js` run in both the browser and the server (and the AI teammate), so keep
+them free of three.js and DOM code. The AI teammate also reuses `src/player.js` and
+`src/render/lightfield.js`, so those must keep loading in Node. Adding `#debug` to the page address exposes `window.__game` in the browser console.

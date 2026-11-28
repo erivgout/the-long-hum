@@ -1,6 +1,6 @@
 // The browser's side of a shared survey: connection, teammates, and applying what the server says.
 import * as THREE from 'three';
-import { PROTOCOL, DEFAULT_PORT, COLORS, TICK_HZ, CHOICE_LABELS } from './protocol.js';
+import { PROTOCOL, COLORS, TICK_HZ, CHOICE_LABELS, socketUrl } from './protocol.js';
 import { buildAvatar } from './avatar.js';
 
 const TOKEN_KEY = 'longhum.token';
@@ -17,17 +17,6 @@ function token() {
   } catch {
     return `${Math.random().toString(36).slice(2, 14)}`;
   }
-}
-
-// Accepts "100.x.y.z", "host:port" or a pasted http:// link.
-export function socketUrl(address) {
-  const secure = /^(https|wss):/i.test(address.trim());
-  let host = address.trim().replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, '');
-  if (!host) host = 'localhost';
-  const hasPort = /:\d+$/.test(host);
-  // A pasted https link (for example from "tailscale serve") uses the standard port.
-  if (!hasPort && !secure) host += `:${DEFAULT_PORT}`;
-  return `${secure ? 'wss' : 'ws'}://${host}/ws`;
 }
 
 export class Multiplayer {
