@@ -1,0 +1,19 @@
+{
+  "name": "the-long-hum",
+  "version": "1.1.0",
+  "private": true,
+  "description": "A slow-burn infinite backrooms horror game built with three.js",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --minify --legal-comments=eof --outfile=dist/game.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/game.js --watch",
+    "server": "node server/server.js"
+  },
+  "dependencies": {
+    "three": "0.185.1",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

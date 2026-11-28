@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE LONG HUM — a backrooms survey</title>
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="locker" class="hidden"></div>
+
+  <div id="hud" class="hidden">
+    <div id="rec">
+      <div class="tl"><span class="dot"></span>REC</div>
+      <div class="tr" id="rec-tape">SP 0:00:00</div>
+      <div class="bl"><div id="rec-time">11:52 PM</div><div id="rec-date">NOV. 14 1996</div></div>
+    </div>
+    <div id="reticle"></div>
+    <div id="prompt"></div>
+    <div id="meters">
+      <div class="meter" id="m-battery"><label>TORCH</label><i><b></b></i></div>
+      <div class="meter" id="m-stamina"><label>LEGS</label><i><b></b></i></div>
+    </div>
+    <div id="signal" class="hidden">
+      <div class="head">C&amp;V SURVEY RECORDER</div>
+      <div class="bars"></div>
+      <div class="label" id="signal-label">SIGNAL</div>
+      <div id="team"></div>
+    </div>
+    <div id="spectate"></div>
+  </div>
+
+  <div id="nametags"></div>
+  <div id="chat">
+    <div id="chat-log"></div>
+    <input type="text" id="chat-input" class="hidden" maxlength="200" autocomplete="off" placeholder="Say something. Enter to send, Esc to cancel.">
+  </div>
+
+  <div id="toast"></div>
+  <div id="subtitle"></div>
+  <div id="loading" class="screen"><div class="sub">THREADING THE TAPE…</div></div>
+
+  <div id="title" class="screen hidden">
+    <div class="menu">
+      <h1>THE LONG HUM</h1>
+      <div class="sub">a backrooms survey · calder &amp; voss job #0615</div>
+      <button id="btn-continue">Continue survey</button>
+      <button id="btn-new">New survey</button>
+      <button id="btn-mp">Multiplayer</button>
+      <button data-open="help">How to play</button>
+      <button data-open="settings">Settings</button>
+      <div class="warn">Headphones strongly recommended. Slow-burn horror with sudden loud sounds and flickering light. You can turn on <em>Reduce flashing</em> in Settings.</div>
+    </div>
+  </div>
+
+  <div id="mp" class="screen modal hidden">
+    <div class="panel">
+      <h2>Multiplayer</h2>
+      <label>Your name <input type="text" id="mp-name" maxlength="16" autocomplete="off" spellcheck="false"></label>
+      <label>Server address <input type="text" id="mp-address" autocomplete="off" spellcheck="false" placeholder="100.x.y.z:7777"></label>
+      <div id="mp-status"></div>
+      <button id="mp-connect">Join</button>
+      <button data-close>Back</button>
+      <p>The host runs <b>HOST.bat</b> and shares the Tailscale address it shows. Everyone needs Tailscale connected.</p>
+    </div>
+  </div>
+
+  <div id="lobby" class="screen hidden">
+    <div class="menu">
+      <h2>SURVEY TEAM</h2>
+      <ul id="lobby-players"></ul>
+      <button id="lobby-start">Start survey</button>
+      <button id="lobby-leave">Leave</button>
+      <div class="warn" id="lobby-note"></div>
+    </div>
+  </div>
+
+  <div id="help" class="screen modal hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <dl>
+        <dt>W A S D</dt><dd>Walk</dd>
+        <dt>Mouse</dt><dd>Look</dd>
+        <dt>Shift</dt><dd>Run (loud — things hear it)</dd>
+        <dt>C</dt><dd>Crouch (quiet, harder to see)</dd>
+        <dt>E</dt><dd>Use, read, hide, climb out</dd>
+        <dt>F</dt><dd>Flashlight (batteries drain)</dd>
+        <dt>Q (hold)</dt><dd>Raise the survey recorder. It clicks faster when you face the next page.</dd>
+        <dt>R / right click</dt><dd>Chalk the wall you're facing: an X. Hold W, A or D for an arrow.</dd>
+        <dt>J or Tab</dt><dd>Journal</dd>
+        <dt>Esc or P</dt><dd>Pause</dd>
+        <dt>T or Enter</dt><dd>Chat (multiplayer)</dd>
+      </dl>
+      <p>Find the pages. Listen to the building. It rewards patience.</p>
+      <button data-close>Back</button>
+    </div>
+  </div>
+
+  <div id="settings" class="screen modal hidden">
+    <div class="panel">
+      <h2>Settings</h2>
+      <label>Graphics quality
+        <select data-setting="quality">
+          <option value="low">Low (no wall shadows)</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <label>Brightness <input type="range" min="0.75" max="1.5" step="0.05" data-setting="gamma"></label>
+      <label>Field of view <input type="range" min="60" max="95" step="1" data-setting="fov"></label>
+      <label>VHS camera effect <input type="range" min="0" max="1" step="0.05" data-setting="vhs"></label>
+      <label>Volume <input type="range" min="0" max="1" step="0.05" data-setting="volume"></label>
+      <label>Mouse sensitivity <input type="range" min="0.3" max="2.5" step="0.05" data-setting="sensitivity"></label>
+      <label class="check">Spoken tapes and phone calls <input type="checkbox" data-setting="voices"></label>
+      <label class="check">Head bob <input type="checkbox" data-setting="headBob"></label>
+      <label class="check">Invert mouse Y <input type="checkbox" data-setting="invertY"></label>
+      <label class="check">Reduce flashing <input type="checkbox" data-setting="reduceFlashing"></label>
+      <button data-close>Back</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="menu">
+      <h2>PAUSED</h2>
+      <button id="btn-resume">Resume</button>
+      <button data-open="help">How to play</button>
+      <button data-open="settings">Settings</button>
+      <button id="btn-quit">Quit to title</button>
+      <div class="warn" id="pause-note">Progress is saved after every page.</div>
+    </div>
+  </div>
+
+  <div id="reader" class="screen hidden">
+    <div id="sheet">
+      <h3 id="reader-title"></h3>
+      <div id="reader-body"></div>
+      <div id="reader-scrawl"></div>
+    </div>
+    <button id="reader-close">Put it away <kbd>E</kbd></button>
+  </div>
+
+  <div id="journal" class="screen hidden">
+    <div class="panel wide">
+      <h2>Survey journal</h2>
+      <div id="journal-objective"></div>
+      <div class="cols">
+        <div><h4>Pages &amp; tapes</h4><ul id="journal-pages"></ul></div>
+        <div><h4>Your file</h4><ul id="journal-file"></ul><h4>Carbon copies</h4><ul id="journal-carbons"></ul></div>
+      </div>
+      <button id="journal-close">Close <kbd>J</kbd></button>
+    </div>
+  </div>
+
+  <div id="choice" class="screen hidden">
+    <div class="menu">
+      <h2>SURVEYOR'S CONFIRMATION</h2>
+      <p>The door is open an inch. On the frame, a form and a pencil on a string.<br>Five boxes. One line for your signature.</p>
+      <p id="choice-vote" class="hidden">One answer for the whole team. Every surveyor votes at this door; the majority decides.</p>
+      <button data-choice="signed">Confirm the measurements. Sign. Walk through.</button>
+      <button data-choice="stayed">Close the door. Stay.</button>
+      <button data-choice="falsified" id="btn-falsify">Falsify the measurements.</button>
+      <button data-choice="back" class="quiet">Not yet</button>
+    </div>
+  </div>
+
+  <div id="cards" class="screen hidden"><div id="card-text"></div><div id="card-skip">click or press space</div></div>
+
+  <div id="ending" class="screen hidden">
+    <div id="ending-lines"></div>
+    <div id="ending-footer" class="hidden">
+      <h2 id="ending-title"></h2>
+      <div id="ending-stats"></div>
+      <button id="btn-ending">Return to title</button>
+    </div>
+  </div>
+
+  <script src="dist/game.js"></script>
+  <script>
+    if (!window.__longHumBooted) {
+      document.getElementById('loading').innerHTML = '<div class="sub">The game bundle did not load. Keep index.html next to the <b>dist</b> folder, or run <b>npm install &amp;&amp; npm run build</b>.</div>';
+    }
+  </script>
+</body>
+</html>
