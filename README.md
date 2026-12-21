@@ -150,3 +150,9 @@ After changing game code, rebuild, restart the server and have everyone refresh.
 `src/sim` and `src/entity/brain.js` run in both the browser and the server (and the AI teammate), so keep
 them free of three.js and DOM code. The AI teammate also reuses `src/player.js` and
 `src/render/lightfield.js`, so those must keep loading in Node. Adding `#debug` to the page address exposes `window.__game` in the browser console.
+
+## License
+
+Original work in this repository is licensed under the
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
+Third-party components and assets retain their own licenses.
